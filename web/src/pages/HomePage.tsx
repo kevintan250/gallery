@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { gsap } from 'gsap'
 import { Draggable, Flip, Observer } from 'gsap/all'
+import { useGSAP } from '@gsap/react'
 import { getPhotoSet, getSetPreviewPhoto, photoSets } from '../data/photoSets'
 import bluepaper from '../assets/bluepaper.png'
 import { useGallery } from '../context/useGallery'
@@ -107,7 +108,7 @@ export default function HomePage() {
     parallaxKickRef.current?.()
   }, [setGalleryInteractive])
 
-  useLayoutEffect(() => {
+  useGSAP(() => {
     gsap.registerPlugin(Observer)
 
     if (activeSetId) return
@@ -116,215 +117,211 @@ export default function HomePage() {
     const track = trackRef.current
     if (!root || !track) return
 
-    const ctx = gsap.context(() => {
-      let animating = false
-      let observer: Observer | null = null
+    let animating = false
+    let observer: Observer | null = null
 
-      const viewport = root.querySelector<HTMLElement>('.hscroll')
-      if (!viewport) return
+    const viewport = root.querySelector<HTMLElement>('.hscroll')
+    if (!viewport) return
 
-      const getItems = () => Array.from(track.querySelectorAll<HTMLElement>('.hscroll-item'))
+    const getItems = () => Array.from(track.querySelectorAll<HTMLElement>('.hscroll-item'))
 
-      const settlePreviewParallax = () => {
-        const previews = Array.from(track.querySelectorAll<HTMLElement>('.hscroll-preview'))
-        for (const preview of previews) {
-          const fns = previewParallaxRef.current.get(preview)
-          if (fns) {
-            fns.outerRX(0)
-            fns.outerRY(0)
-            fns.zTo(0)
-            fns.innerScale?.(basePreviewImgScale)
-            continue
-          }
-
-          // Fallback (should be rare): if the registry isn't ready yet, do a direct tween.
-          const target = preview.querySelector<HTMLElement>('.flip-target')
-          const img = preview.querySelector<HTMLImageElement>('.flip-target img')
-          if (target) {
-            gsap.to(target, {
-              rotationX: 0,
-              rotationY: 0,
-              z: 0,
-              duration: 0.18,
-              ease: 'power2.out',
-            })
-          }
-          if (img) {
-            gsap.to(img, {
-              scale: basePreviewImgScale,
-              duration: 0.18,
-              ease: 'power2.out',
-            })
-          }
-        }
-      }
-
-      const applyPreviewScales = (activeIndex: number) => {
-        const items = getItems()
-        for (let i = 0; i < items.length; i++) {
-          const flipTarget = items[i].querySelector<HTMLElement>('.hscroll-preview .flip-target')
-          if (!flipTarget) continue
-          const targetScale = i === activeIndex ? 1 : inactivePreviewScale
-          gsap.set(flipTarget, { scale: targetScale, transformOrigin: 'center center' })
-        }
-      }
-
-      const computeTrackXForIndex = (index: number) => {
-        const items = getItems()
-        if (items.length === 0) return 0
-        const safeIndex = Math.max(0, Math.min(items.length - 1, index))
-        const item = items[safeIndex]
-
-        const viewportCenter = viewport.clientWidth / 2
-        const itemCenter = item.offsetLeft + item.offsetWidth / 2
-        return -(itemCenter - viewportCenter)
-      }
-
-      const goTo = (nextIndex: number) => {
-        if (animating) return
-        if (isTransitioningRef.current) return
-
-        const items = getItems()
-        if (items.length === 0) return
-
-        const clamped = Math.max(0, Math.min(items.length - 1, nextIndex))
-        const prevIndex = currentCarouselIndexRef.current
-        if (clamped === prevIndex) return
-
-        animating = true
-
-        // Ensure any hover/parallax state resolves even if the mouse doesn't move.
-        disablePreviewParallax()
-        settlePreviewParallax()
-
-        const next = clamped
-        const moveDuration = 0.85
-        const moveEase = 'power2.inOut'
-
-        // Keep everything at the inactive scale except the current (prev) which is full size.
-        // We'll animate prev down and next up over the exact same duration as the slide.
-        for (let i = 0; i < items.length; i++) {
-          const flipTarget = items[i].querySelector<HTMLElement>('.hscroll-preview .flip-target')
-          if (!flipTarget) continue
-          if (i === prevIndex) continue
-          gsap.set(flipTarget, { scale: inactivePreviewScale, transformOrigin: 'center center' })
+    const settlePreviewParallax = () => {
+      const previews = Array.from(track.querySelectorAll<HTMLElement>('.hscroll-preview'))
+      for (const preview of previews) {
+        const fns = previewParallaxRef.current.get(preview)
+        if (fns) {
+          fns.outerRX(0)
+          fns.outerRY(0)
+          fns.zTo(0)
+          fns.innerScale?.(basePreviewImgScale)
+          continue
         }
 
-        const prevFlipTarget = items[prevIndex]?.querySelector<HTMLElement>('.hscroll-preview .flip-target')
-        const nextFlipTarget = items[next]?.querySelector<HTMLElement>('.hscroll-preview .flip-target')
-
-        // Ensure known start scales.
-        if (prevFlipTarget) gsap.set(prevFlipTarget, { scale: 1, transformOrigin: 'center center' })
-        if (nextFlipTarget) gsap.set(nextFlipTarget, { scale: inactivePreviewScale, transformOrigin: 'center center' })
-
-        gsap
-          .timeline({
-            defaults: { duration: moveDuration, ease: moveEase, overwrite: 'auto' },
-            onComplete: () => {
-              currentCarouselIndexRef.current = next
-              applyPreviewScales(next)
-              animating = false
-              enablePreviewParallax()
-            },
-            onInterrupt: () => {
-              // If the tween gets killed/overwritten (rare, but can happen during rapid state changes),
-              // don't leave the gallery in a permanently non-interactive state.
-              applyPreviewScales(currentCarouselIndexRef.current)
-              animating = false
-              enablePreviewParallax()
-            },
+        // Fallback (should be rare): if the registry isn't ready yet, do a direct tween.
+        const target = preview.querySelector<HTMLElement>('.flip-target')
+        const img = preview.querySelector<HTMLImageElement>('.flip-target img')
+        if (target) {
+          gsap.to(target, {
+            rotationX: 0,
+            rotationY: 0,
+            z: 0,
+            duration: 0.18,
+            ease: 'power2.out',
           })
-          .to(track, { x: computeTrackXForIndex(next) }, 0)
-            .to(prevFlipTarget, { scale: inactivePreviewScale }, 0)
-          .to(nextFlipTarget, { scale: 1 }, 0)
-      }
-
-      const refresh = () => {
-        gsap.set(track, { x: computeTrackXForIndex(currentCarouselIndexRef.current) })
-        applyPreviewScales(currentCarouselIndexRef.current)
-      }
-
-      refresh()
-
-      // Expose for click-to-center behavior.
-      goToIndexRef.current = goTo
-
-      // Default: allow hover interactions in the gallery view.
-      setGalleryInteractive(parallaxEnabledRef.current)
-
-      // If images load after initial layout, scrollWidth can change — refresh measurements.
-      const imgs = Array.from(track.querySelectorAll('img'))
-      const onImgLoad = () => {
-        refresh()
-      }
-      for (const img of imgs) {
-        if (!img.complete) {
-          img.addEventListener('load', onImgLoad)
-          img.addEventListener('error', onImgLoad)
+        }
+        if (img) {
+          gsap.to(img, {
+            scale: basePreviewImgScale,
+            duration: 0.18,
+            ease: 'power2.out',
+          })
         }
       }
+    }
 
-      if (lastScrollPos.current > 0) {
-        const savedPos = lastScrollPos.current
-        window.scrollTo(0, savedPos)
-        lastScrollPos.current = 0
-      }
-
-      observer = Observer.create({
-        target: root,
-        type: 'wheel,touch',
-        wheelSpeed: -1,
-        tolerance: 12,
-        preventDefault: true,
-        // Allow trackpads/mice to scroll horizontally as well.
-        lockAxis: true,
-        onDown: () => {
-          if (animating) return
-          goTo(currentCarouselIndexRef.current - 1)
-        },
-        onUp: () => {
-          if (animating) return
-          goTo(currentCarouselIndexRef.current + 1)
-        },
-        onLeft: () => {
-          if (animating) return
-          goTo(currentCarouselIndexRef.current + 1)
-        },
-        onRight: () => {
-          if (animating) return
-          goTo(currentCarouselIndexRef.current - 1)
-        },
-      })
-
-      // Snap to the last-known centered index (e.g. when returning from a set view).
+    const applyPreviewScales = (activeIndex: number) => {
       const items = getItems()
-      const startIndex = Math.max(0, Math.min(items.length - 1, currentCarouselIndexRef.current))
-      gsap.set(track, { x: computeTrackXForIndex(startIndex) })
-      currentCarouselIndexRef.current = startIndex
-      applyPreviewScales(startIndex)
-
-      const onResize = () => {
-        refresh()
+      for (let i = 0; i < items.length; i++) {
+        const flipTarget = items[i].querySelector<HTMLElement>('.hscroll-preview .flip-target')
+        if (!flipTarget) continue
+        const targetScale = i === activeIndex ? 1 : inactivePreviewScale
+        gsap.set(flipTarget, { scale: targetScale, transformOrigin: 'center center' })
       }
-      window.addEventListener('resize', onResize)
+    }
 
-      return () => {
-        window.removeEventListener('resize', onResize)
-        observer?.kill()
-        observer = null
-        parallaxKickRef.current = null
-        if (goToIndexRef.current === goTo) goToIndexRef.current = null
-        for (const img of imgs) {
-          img.removeEventListener('load', onImgLoad)
-          img.removeEventListener('error', onImgLoad)
-        }
+    const computeTrackXForIndex = (index: number) => {
+      const items = getItems()
+      if (items.length === 0) return 0
+      const safeIndex = Math.max(0, Math.min(items.length - 1, index))
+      const item = items[safeIndex]
+
+      const viewportCenter = viewport.clientWidth / 2
+      const itemCenter = item.offsetLeft + item.offsetWidth / 2
+      return -(itemCenter - viewportCenter)
+    }
+
+    const goTo = (nextIndex: number) => {
+      if (animating) return
+      if (isTransitioningRef.current) return
+
+      const items = getItems()
+      if (items.length === 0) return
+
+      const clamped = Math.max(0, Math.min(items.length - 1, nextIndex))
+      const prevIndex = currentCarouselIndexRef.current
+      if (clamped === prevIndex) return
+
+      animating = true
+
+      // Ensure any hover/parallax state resolves even if the mouse doesn't move.
+      disablePreviewParallax()
+      settlePreviewParallax()
+
+      const next = clamped
+      const moveDuration = 0.85
+      const moveEase = 'power2.inOut'
+
+      // Keep everything at the inactive scale except the current (prev) which is full size.
+      // We'll animate prev down and next up over the exact same duration as the slide.
+      for (let i = 0; i < items.length; i++) {
+        const flipTarget = items[i].querySelector<HTMLElement>('.hscroll-preview .flip-target')
+        if (!flipTarget) continue
+        if (i === prevIndex) continue
+        gsap.set(flipTarget, { scale: inactivePreviewScale, transformOrigin: 'center center' })
       }
-    }, root)
 
-    return () => ctx.revert()
-  }, [activeSetId, disablePreviewParallax, enablePreviewParallax, setGalleryInteractive])
+      const prevFlipTarget = items[prevIndex]?.querySelector<HTMLElement>('.hscroll-preview .flip-target')
+      const nextFlipTarget = items[next]?.querySelector<HTMLElement>('.hscroll-preview .flip-target')
 
-  useLayoutEffect(() => {
+      // Ensure known start scales.
+      if (prevFlipTarget) gsap.set(prevFlipTarget, { scale: 1, transformOrigin: 'center center' })
+      if (nextFlipTarget) gsap.set(nextFlipTarget, { scale: inactivePreviewScale, transformOrigin: 'center center' })
+
+      gsap
+        .timeline({
+          defaults: { duration: moveDuration, ease: moveEase, overwrite: 'auto' },
+          onComplete: () => {
+            currentCarouselIndexRef.current = next
+            applyPreviewScales(next)
+            animating = false
+            enablePreviewParallax()
+          },
+          onInterrupt: () => {
+            // If the tween gets killed/overwritten (rare, but can happen during rapid state changes),
+            // don't leave the gallery in a permanently non-interactive state.
+            applyPreviewScales(currentCarouselIndexRef.current)
+            animating = false
+            enablePreviewParallax()
+          },
+        })
+        .to(track, { x: computeTrackXForIndex(next) }, 0)
+          .to(prevFlipTarget, { scale: inactivePreviewScale }, 0)
+        .to(nextFlipTarget, { scale: 1 }, 0)
+    }
+
+    const refresh = () => {
+      gsap.set(track, { x: computeTrackXForIndex(currentCarouselIndexRef.current) })
+      applyPreviewScales(currentCarouselIndexRef.current)
+    }
+
+    refresh()
+
+    // Expose for click-to-center behavior.
+    goToIndexRef.current = goTo
+
+    // Default: allow hover interactions in the gallery view.
+    setGalleryInteractive(parallaxEnabledRef.current)
+
+    // If images load after initial layout, scrollWidth can change — refresh measurements.
+    const imgs = Array.from(track.querySelectorAll('img'))
+    const onImgLoad = () => {
+      refresh()
+    }
+    for (const img of imgs) {
+      if (!img.complete) {
+        img.addEventListener('load', onImgLoad)
+        img.addEventListener('error', onImgLoad)
+      }
+    }
+
+    if (lastScrollPos.current > 0) {
+      const savedPos = lastScrollPos.current
+      window.scrollTo(0, savedPos)
+      lastScrollPos.current = 0
+    }
+
+    observer = Observer.create({
+      target: root,
+      type: 'wheel,touch',
+      wheelSpeed: -1,
+      tolerance: 12,
+      preventDefault: true,
+      // Allow trackpads/mice to scroll horizontally as well.
+      lockAxis: true,
+      onDown: () => {
+        if (animating) return
+        goTo(currentCarouselIndexRef.current - 1)
+      },
+      onUp: () => {
+        if (animating) return
+        goTo(currentCarouselIndexRef.current + 1)
+      },
+      onLeft: () => {
+        if (animating) return
+        goTo(currentCarouselIndexRef.current + 1)
+      },
+      onRight: () => {
+        if (animating) return
+        goTo(currentCarouselIndexRef.current - 1)
+      },
+    })
+
+    // Snap to the last-known centered index (e.g. when returning from a set view).
+    const items = getItems()
+    const startIndex = Math.max(0, Math.min(items.length - 1, currentCarouselIndexRef.current))
+    gsap.set(track, { x: computeTrackXForIndex(startIndex) })
+    currentCarouselIndexRef.current = startIndex
+    applyPreviewScales(startIndex)
+
+    const onResize = () => {
+      refresh()
+    }
+    window.addEventListener('resize', onResize)
+
+    return () => {
+      window.removeEventListener('resize', onResize)
+      observer?.kill()
+      observer = null
+      parallaxKickRef.current = null
+      if (goToIndexRef.current === goTo) goToIndexRef.current = null
+      for (const img of imgs) {
+        img.removeEventListener('load', onImgLoad)
+        img.removeEventListener('error', onImgLoad)
+      }
+    }
+  }, { scope: rootRef, dependencies: [activeSetId, disablePreviewParallax, enablePreviewParallax, setGalleryInteractive] })
+
+  useGSAP(() => {
     if (activeSetId) return
 
     const scope = rootRef.current
@@ -335,260 +332,256 @@ export default function HomePage() {
     parallaxEnabledRef.current = true
     setGalleryInteractive(true)
 
-    const ctx = gsap.context(() => {
-      gsap.set('.hscroll-item', { clearProps: 'transform,opacity' })
-      gsap.set('.hscroll-preview', { clearProps: 'transform' })
+    gsap.set('.hscroll-item', { clearProps: 'transform,opacity' })
+    gsap.set('.hscroll-preview', { clearProps: 'transform' })
 
-      const lastMouse = { x: 0, y: 0, has: false }
+    const lastMouse = { x: 0, y: 0, has: false }
 
-      const labelEl = hoverLabelRef.current
-      const labelOffsetY = 16
+    const labelEl = hoverLabelRef.current
+    const labelOffsetY = 16
 
-      const xSet = labelEl ? gsap.quickSetter(labelEl, 'x', 'px') : null
-      const ySet = labelEl ? gsap.quickSetter(labelEl, 'y', 'px') : null
+    const xSet = labelEl ? gsap.quickSetter(labelEl, 'x', 'px') : null
+    const ySet = labelEl ? gsap.quickSetter(labelEl, 'y', 'px') : null
 
-      const updateLabelPosition = () => {
-        if (!labelEl) return
-        if (!lastMouse.has) return
-        xSet?.(lastMouse.x)
-        // Position label with top left corner near the cursor.
-        ySet?.(lastMouse.y + labelOffsetY)
+    const updateLabelPosition = () => {
+      if (!labelEl) return
+      if (!lastMouse.has) return
+      xSet?.(lastMouse.x)
+      // Position label with top left corner near the cursor.
+      ySet?.(lastMouse.y + labelOffsetY)
+    }
+
+    const getMetaFromPreview = (previewEl: HTMLElement) => {
+      const item = previewEl.closest('.hscroll-item') as HTMLElement | null
+      const title = item?.dataset?.setName ?? ''
+      const subtitle = item?.dataset?.setLocation ?? ''
+      return { title, subtitle }
+    }
+
+    const showHoverLabelForPreview = (previewEl: HTMLElement) => {
+      const { title, subtitle } = getMetaFromPreview(previewEl)
+      
+      // Kill any pending hide animation before showing
+      if (hideAnimationRef.current) {
+        hideAnimationRef.current.kill()
+        hideAnimationRef.current = null
       }
+      
+      setHoverLabelContent({ title, subtitle })
+      setHoverLabelVisible(true)
+      updateLabelPosition()
+    }
 
-      const getMetaFromPreview = (previewEl: HTMLElement) => {
-        const item = previewEl.closest('.hscroll-item') as HTMLElement | null
-        const title = item?.dataset?.setName ?? ''
-        const subtitle = item?.dataset?.setLocation ?? ''
-        return { title, subtitle }
+    const hideHoverLabel = () => {
+      const el = hoverLabelRef.current
+      if (!el) return
+      
+      // Kill any existing hide animation
+      if (hideAnimationRef.current) {
+        hideAnimationRef.current.kill()
       }
-
-      const showHoverLabelForPreview = (previewEl: HTMLElement) => {
-        const { title, subtitle } = getMetaFromPreview(previewEl)
-        
-        // Kill any pending hide animation before showing
-        if (hideAnimationRef.current) {
-          hideAnimationRef.current.kill()
+      
+      // Animate out, then change state
+      hideAnimationRef.current = gsap.to(el, {
+        autoAlpha: 0,
+        scale: 0.5,
+        duration: 0.25,
+        ease: 'back.in(1.7)',
+        onComplete: () => {
+          setHoverLabelVisible(false)
           hideAnimationRef.current = null
-        }
-        
-        setHoverLabelContent({ title, subtitle })
-        setHoverLabelVisible(true)
-        updateLabelPosition()
+        },
+      })
+    }
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      lastMouse.x = e.clientX
+      lastMouse.y = e.clientY
+      lastMouse.has = true
+      updateLabelPosition()
+    }
+
+    // Track mouse position globally so the label always follows while visible.
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+
+    const kickParallaxUnderCursor = () => {
+      if (!lastMouse.has) return
+      if (!parallaxEnabledRef.current) return
+      if (isTransitioningRef.current) return
+
+      const el = document.elementFromPoint(lastMouse.x, lastMouse.y)
+      if (!el) return
+
+      const preview = (el as HTMLElement).closest?.('.hscroll-preview') as HTMLElement | null
+      if (!preview) return
+
+      // If a preview slides under the cursor (e.g. after scroll), show the hover label without requiring mouse movement.
+      showHoverLabelForPreview(preview)
+
+      const target = preview.querySelector<HTMLElement>('.flip-target')
+      if (!target) return
+
+      const r = target.getBoundingClientRect()
+      if (r.width <= 0 || r.height <= 0) return
+
+      const px = (lastMouse.x - r.left) / r.width
+      const py = (lastMouse.y - r.top) / r.height
+      const clampedX = Math.max(0, Math.min(1, px))
+      const clampedY = Math.max(0, Math.min(1, py))
+
+      const maxTilt = 6
+      const hoverZ = 22
+      const hoverImgScale = basePreviewImgScale
+
+      const fns = previewParallaxRef.current.get(preview)
+      if (fns) {
+        fns.zTo(hoverZ)
+        fns.innerScale?.(hoverImgScale)
+        fns.outerRX(gsap.utils.interpolate(-maxTilt, maxTilt, clampedY))
+        fns.outerRY(gsap.utils.interpolate(maxTilt, -maxTilt, clampedX))
+        return
       }
 
-      const hideHoverLabel = () => {
-        const el = hoverLabelRef.current
-        if (!el) return
-        
-        // Kill any existing hide animation
-        if (hideAnimationRef.current) {
-          hideAnimationRef.current.kill()
-        }
-        
-        // Animate out, then change state
-        hideAnimationRef.current = gsap.to(el, {
-          autoAlpha: 0,
-          scale: 0.5,
-          duration: 0.25,
-          ease: 'back.in(1.7)',
-          onComplete: () => {
-            setHoverLabelVisible(false)
-            hideAnimationRef.current = null
-          },
-        })
-      }
-
-      const onPointerMove = (e: PointerEvent) => {
-        if (e.pointerType !== 'mouse') return
-        lastMouse.x = e.clientX
-        lastMouse.y = e.clientY
-        lastMouse.has = true
-        updateLabelPosition()
-      }
-
-      // Track mouse position globally so the label always follows while visible.
-      window.addEventListener('pointermove', onPointerMove, { passive: true })
-
-      const kickParallaxUnderCursor = () => {
-        if (!lastMouse.has) return
-        if (!parallaxEnabledRef.current) return
-        if (isTransitioningRef.current) return
-
-        const el = document.elementFromPoint(lastMouse.x, lastMouse.y)
-        if (!el) return
-
-        const preview = (el as HTMLElement).closest?.('.hscroll-preview') as HTMLElement | null
-        if (!preview) return
-
-        // If a preview slides under the cursor (e.g. after scroll), show the hover label without requiring mouse movement.
-        showHoverLabelForPreview(preview)
-
-        const target = preview.querySelector<HTMLElement>('.flip-target')
-        if (!target) return
-
-        const r = target.getBoundingClientRect()
-        if (r.width <= 0 || r.height <= 0) return
-
-        const px = (lastMouse.x - r.left) / r.width
-        const py = (lastMouse.y - r.top) / r.height
-        const clampedX = Math.max(0, Math.min(1, px))
-        const clampedY = Math.max(0, Math.min(1, py))
-
-        const maxTilt = 6
-        const hoverZ = 22
-        const hoverImgScale = basePreviewImgScale
-
-        const fns = previewParallaxRef.current.get(preview)
-        if (fns) {
-          fns.zTo(hoverZ)
-          fns.innerScale?.(hoverImgScale)
-          fns.outerRX(gsap.utils.interpolate(-maxTilt, maxTilt, clampedY))
-          fns.outerRY(gsap.utils.interpolate(maxTilt, -maxTilt, clampedX))
-          return
-        }
-
-        // Fallback (should be rare): if the registry isn't ready yet, do a direct tween.
-        const img = preview.querySelector<HTMLImageElement>('.flip-target img')
-        gsap.to(target, {
-          rotationX: gsap.utils.interpolate(-maxTilt, maxTilt, clampedY),
-          rotationY: gsap.utils.interpolate(maxTilt, -maxTilt, clampedX),
-          z: hoverZ,
+      // Fallback (should be rare): if the registry isn't ready yet, do a direct tween.
+      const img = preview.querySelector<HTMLImageElement>('.flip-target img')
+      gsap.to(target, {
+        rotationX: gsap.utils.interpolate(-maxTilt, maxTilt, clampedY),
+        rotationY: gsap.utils.interpolate(maxTilt, -maxTilt, clampedX),
+        z: hoverZ,
+        duration: 0.25,
+        ease: 'power3.out',
+      })
+      if (img) {
+        gsap.to(img, {
+          scale: hoverImgScale,
           duration: 0.25,
           ease: 'power3.out',
         })
-        if (img) {
-          gsap.to(img, {
-            scale: hoverImgScale,
-            duration: 0.25,
-            ease: 'power3.out',
-          })
-        }
       }
+    }
 
-      parallaxKickRef.current = kickParallaxUnderCursor
+    parallaxKickRef.current = kickParallaxUnderCursor
 
-      if (labelEl) {
-        gsap.set(labelEl, {
-          x: 0,
-          y: 0,
-          autoAlpha: 0,
-          willChange: 'transform,opacity',
-        })
-      }
+    if (labelEl) {
+      gsap.set(labelEl, {
+        x: 0,
+        y: 0,
+        autoAlpha: 0,
+        willChange: 'transform,opacity',
+      })
+    }
 
-      const previews = Array.from(scope.querySelectorAll<HTMLElement>('.hscroll-preview'))
-      const cleanups: Array<() => void> = []
+    const previews = Array.from(scope.querySelectorAll<HTMLElement>('.hscroll-preview'))
+    const cleanups: Array<() => void> = []
 
-      for (let previewIndex = 0; previewIndex < previews.length; previewIndex++) {
-        const preview = previews[previewIndex]
-        const target = preview.querySelector<HTMLElement>('.flip-target')
-        const img = preview.querySelector<HTMLElement>('.flip-target img')
-        if (!target) continue
+    for (let previewIndex = 0; previewIndex < previews.length; previewIndex++) {
+      const preview = previews[previewIndex]
+      const target = preview.querySelector<HTMLElement>('.flip-target')
+      const img = preview.querySelector<HTMLElement>('.flip-target img')
+      if (!target) continue
 
-        gsap.set(preview, {
-          perspective: 650,
-        })
+      gsap.set(preview, {
+        perspective: 650,
+      })
 
-        gsap.set(target, {
-          transformOrigin: 'center',
-          transformStyle: 'preserve-3d',
+      gsap.set(target, {
+        transformOrigin: 'center',
+        transformStyle: 'preserve-3d',
+        willChange: 'transform',
+      })
+
+      if (img) {
+        gsap.set(img, {
           willChange: 'transform',
-        })
-
-        if (img) {
-          gsap.set(img, {
-            willChange: 'transform',
-            force3D: true,
-            transformOrigin: 'center',
-            scale: basePreviewImgScale,
-          })
-        }
-
-        const outerRX = gsap.quickTo(target, 'rotationX', { duration: 0.25, ease: 'power3.out' })
-        const outerRY = gsap.quickTo(target, 'rotationY', { duration: 0.25, ease: 'power3.out' })
-        const scaleTo = gsap.quickTo(target, 'scale', { duration: 0.25, ease: 'power3.out' })
-        const zTo = gsap.quickTo(target, 'z', { duration: 0.25, ease: 'power3.out' })
-        const innerScale = img ? gsap.quickTo(img, 'scale', { duration: 0.25, ease: 'power3.out' }) : null
-
-        previewParallaxRef.current.set(preview, { outerRX, outerRY, scaleTo, zTo, innerScale })
-
-        const maxTilt = 6
-        const hoverZ = 22
-        const hoverImgScale = basePreviewImgScale
-
-        const onEnter = (e: PointerEvent) => {
-          if (e.pointerType === 'touch') return
-          if (!parallaxEnabledRef.current) return
-          if (isTransitioningRef.current) return
-          // Ensure label/parallax can start even if the cursor was stationary.
-          if (e.pointerType === 'mouse') {
-            lastMouse.x = e.clientX
-            lastMouse.y = e.clientY
-            lastMouse.has = true
-          }
-          showHoverLabelForPreview(preview)
-          updateLabelPosition()
-          zTo(hoverZ)
-          innerScale?.(hoverImgScale)
-          onMove(e)
-        }
-
-        const onMove = (e: PointerEvent) => {
-          if (e.pointerType === 'touch') return
-          if (!parallaxEnabledRef.current) return
-          if (isTransitioningRef.current) return
-          const r = target.getBoundingClientRect()
-          if (r.width <= 0 || r.height <= 0) return
-
-          const px = (e.clientX - r.left) / r.width
-          const py = (e.clientY - r.top) / r.height
-          const clampedX = Math.max(0, Math.min(1, px))
-          const clampedY = Math.max(0, Math.min(1, py))
-
-          // Tilt so the hovered edge lifts TOWARD the cursor (toward viewer), not away.
-          // CSS note: with Y+ downward, negative rotationX brings the top edge closer.
-          outerRX(gsap.utils.interpolate(-maxTilt, maxTilt, clampedY))
-          outerRY(gsap.utils.interpolate(maxTilt, -maxTilt, clampedX))
-        }
-
-        const onLeave = (e: PointerEvent) => {
-          if (e.pointerType === 'touch') return
-          if (isTransitioningRef.current) return
-          hideHoverLabel()
-          outerRX(0)
-          outerRY(0)
-          scaleTo(previewIndex === currentCarouselIndexRef.current ? 1 : inactivePreviewScale)
-          zTo(0)
-          innerScale?.(basePreviewImgScale)
-        }
-
-        preview.addEventListener('pointerenter', onEnter)
-        preview.addEventListener('pointermove', onMove)
-        preview.addEventListener('pointerleave', onLeave)
-
-        cleanups.push(() => {
-          previewParallaxRef.current.delete(preview)
-          preview.removeEventListener('pointerenter', onEnter)
-          preview.removeEventListener('pointermove', onMove)
-          preview.removeEventListener('pointerleave', onLeave)
-          gsap.set(target, { rotationX: 0, rotationY: 0, scale: 1, z: 0 })
-          if (img) gsap.set(img, { scale: basePreviewImgScale })
+          force3D: true,
+          transformOrigin: 'center',
+          scale: basePreviewImgScale,
         })
       }
 
-      return () => {
-        window.removeEventListener('pointermove', onPointerMove)
-        if (parallaxKickRef.current === kickParallaxUnderCursor) {
-          parallaxKickRef.current = null
-        }
-        // Ensure label is hidden if we unmount the landing view.
-        setHoverLabelVisible(false)
-        cleanups.forEach((fn) => fn())
-      }
-    }, scope)
+      const outerRX = gsap.quickTo(target, 'rotationX', { duration: 0.25, ease: 'power3.out' })
+      const outerRY = gsap.quickTo(target, 'rotationY', { duration: 0.25, ease: 'power3.out' })
+      const scaleTo = gsap.quickTo(target, 'scale', { duration: 0.25, ease: 'power3.out' })
+      const zTo = gsap.quickTo(target, 'z', { duration: 0.25, ease: 'power3.out' })
+      const innerScale = img ? gsap.quickTo(img, 'scale', { duration: 0.25, ease: 'power3.out' }) : null
 
-    return () => ctx.revert()
-  }, [activeSetId])
+      previewParallaxRef.current.set(preview, { outerRX, outerRY, scaleTo, zTo, innerScale })
+
+      const maxTilt = 6
+      const hoverZ = 22
+      const hoverImgScale = basePreviewImgScale
+
+      const onEnter = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return
+        if (!parallaxEnabledRef.current) return
+        if (isTransitioningRef.current) return
+        // Ensure label/parallax can start even if the cursor was stationary.
+        if (e.pointerType === 'mouse') {
+          lastMouse.x = e.clientX
+          lastMouse.y = e.clientY
+          lastMouse.has = true
+        }
+        showHoverLabelForPreview(preview)
+        updateLabelPosition()
+        zTo(hoverZ)
+        innerScale?.(hoverImgScale)
+        onMove(e)
+      }
+
+      const onMove = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return
+        if (!parallaxEnabledRef.current) return
+        if (isTransitioningRef.current) return
+        const r = target.getBoundingClientRect()
+        if (r.width <= 0 || r.height <= 0) return
+
+        const px = (e.clientX - r.left) / r.width
+        const py = (e.clientY - r.top) / r.height
+        const clampedX = Math.max(0, Math.min(1, px))
+        const clampedY = Math.max(0, Math.min(1, py))
+
+        // Tilt so the hovered edge lifts TOWARD the cursor (toward viewer), not away.
+        // CSS note: with Y+ downward, negative rotationX brings the top edge closer.
+        outerRX(gsap.utils.interpolate(-maxTilt, maxTilt, clampedY))
+        outerRY(gsap.utils.interpolate(maxTilt, -maxTilt, clampedX))
+      }
+
+      const onLeave = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return
+        if (isTransitioningRef.current) return
+        hideHoverLabel()
+        outerRX(0)
+        outerRY(0)
+        scaleTo(previewIndex === currentCarouselIndexRef.current ? 1 : inactivePreviewScale)
+        zTo(0)
+        innerScale?.(basePreviewImgScale)
+      }
+
+      preview.addEventListener('pointerenter', onEnter)
+      preview.addEventListener('pointermove', onMove)
+      preview.addEventListener('pointerleave', onLeave)
+
+      cleanups.push(() => {
+        previewParallaxRef.current.delete(preview)
+        preview.removeEventListener('pointerenter', onEnter)
+        preview.removeEventListener('pointermove', onMove)
+        preview.removeEventListener('pointerleave', onLeave)
+        gsap.set(target, { rotationX: 0, rotationY: 0, scale: 1, z: 0 })
+        if (img) gsap.set(img, { scale: basePreviewImgScale })
+      })
+    }
+
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove)
+      if (parallaxKickRef.current === kickParallaxUnderCursor) {
+        parallaxKickRef.current = null
+      }
+      // Ensure label is hidden if we unmount the landing view.
+      setHoverLabelVisible(false)
+      cleanups.forEach((fn) => fn())
+    }
+  }, { scope: rootRef, dependencies: [activeSetId] })
 
   // Individual photo dragging disabled - only canvas dragging is allowed
   // useLayoutEffect(() => {
@@ -647,7 +640,7 @@ export default function HomePage() {
   // }, [activeSetId, gridTransforms, isEditMode])
 
   // GSAP-based zoom and pan functionality
-  useLayoutEffect(() => {
+  useGSAP(() => {
     if (!activeSetId) return
 
     gsap.registerPlugin(Draggable)
@@ -659,252 +652,248 @@ export default function HomePage() {
     setZoomLevel(0.15)
     setCurrentZoom(0.15)
 
-    const ctx = gsap.context(() => {
-      // Initialize canvas position and transform
-      const containerWidth = container.clientWidth
-      const containerHeight = container.clientHeight
-      
-      // Photos are positioned around (7500, 7500) in the canvas
-      // Position the canvas so (7500, 7500) appears at the viewport center
-      const offsetX = (containerWidth / 2) - 7500
-      const offsetY = (containerHeight / 2) - 7500
-      
-      // Start with a much smaller zoom (0.15) so multiple photos are visible at once
-      const initialZoom = 0.15
-      
-      gsap.set(canvas, { 
-        x: offsetX, 
-        y: offsetY, 
-        scale: initialZoom,
-        transformOrigin: 'center center'
-      })
+    // Initialize canvas position and transform
+    const containerWidth = container.clientWidth
+    const containerHeight = container.clientHeight
+    
+    // Photos are positioned around (7500, 7500) in the canvas
+    // Position the canvas so (7500, 7500) appears at the viewport center
+    const offsetX = (containerWidth / 2) - 7500
+    const offsetY = (containerHeight / 2) - 7500
+    
+    // Start with a much smaller zoom (0.15) so multiple photos are visible at once
+    const initialZoom = 0.15
+    
+    gsap.set(canvas, { 
+      x: offsetX, 
+      y: offsetY, 
+      scale: initialZoom,
+      transformOrigin: 'center center'
+    })
 
-      // Track zoom level in a local variable that the wheel handler can access
-      let currentZoom = initialZoom
+    // Track zoom level in a local variable that the wheel handler can access
+    let currentZoom = initialZoom
 
-      // Wheel event for zoom (both vertical and horizontal scroll)
-      const handleWheel = (e: WheelEvent) => {
+    // Wheel event for zoom (both vertical and horizontal scroll)
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      
+      // Trackpad pinch gestures come through as wheel events with ctrlKey
+      // They need much higher sensitivity
+      let scrollDelta: number
+      let sensitivity: number
+      
+      if (e.ctrlKey) {
+        // Trackpad pinch gesture - much more sensitive
+        scrollDelta = e.deltaY
+        sensitivity = 0.01  // 10x more sensitive than regular scroll
+      } else if (e.deltaY !== 0) {
+        // Vertical scroll
+        scrollDelta = e.deltaY
+        sensitivity = 0.001
+      } else {
+        // Horizontal scroll - 2x boost
+        scrollDelta = e.deltaX * 2
+        sensitivity = 0.001
+      }
+      
+      const delta = -scrollDelta * sensitivity
+      const newZoom = Math.min(Math.max(0.1, currentZoom + delta), 3)
+      
+      if (newZoom !== currentZoom) {
+        // Calculate mouse position relative to container
+        const rect = container.getBoundingClientRect()
+        const mouseX = e.clientX - rect.left
+        const mouseY = e.clientY - rect.top
+        
+        // Get current position and scale from the element
+        const currentX = gsap.getProperty(canvas, 'x') as number
+        const currentY = gsap.getProperty(canvas, 'y') as number
+        const currentScale = gsap.getProperty(canvas, 'scale') as number
+        
+        // Calculate new position to keep point under mouse stationary
+        // With transformOrigin: center center (7500, 7500)
+        // formula: newPos = mousePos - 7500 - (mousePos - currentPos - 7500) * (newScale / oldScale)
+        const scaleRatio = newZoom / currentScale
+        const newX = mouseX - 7500 - (mouseX - currentX - 7500) * scaleRatio
+        const newY = mouseY - 7500 - (mouseY - currentY - 7500) * scaleRatio
+
+        currentZoom = newZoom
+        setZoomLevel(newZoom)
+        setCurrentZoom(newZoom)
+        
+        gsap.to(canvas, {
+          scale: newZoom,
+          x: newX,
+          y: newY,
+          duration: e.ctrlKey ? 0.1 : 0.3,  // Faster response for pinch
+          ease: 'power2.out',
+          overwrite: 'auto'
+        })
+      }
+    }
+
+    container.addEventListener('wheel', handleWheel, { passive: false })
+
+    // Touch gestures for pinch-to-zoom
+    let initialPinchDistance = 0
+    let lastPinchScale = 1
+
+    const getTouchDistance = (touch1: Touch, touch2: Touch) => {
+      const dx = touch2.clientX - touch1.clientX
+      const dy = touch2.clientY - touch1.clientY
+      return Math.sqrt(dx * dx + dy * dy)
+    }
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        // Start pinch gesture
+        initialPinchDistance = getTouchDistance(e.touches[0], e.touches[1])
+        // initialZoom = currentZoom
+        lastPinchScale = 1
+      }
+    }
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
         e.preventDefault()
         
-        // Trackpad pinch gestures come through as wheel events with ctrlKey
-        // They need much higher sensitivity
-        let scrollDelta: number
-        let sensitivity: number
+        const currentDistance = getTouchDistance(e.touches[0], e.touches[1])
+        const scale = currentDistance / initialPinchDistance
         
-        if (e.ctrlKey) {
-          // Trackpad pinch gesture - much more sensitive
-          scrollDelta = e.deltaY
-          sensitivity = 0.01  // 10x more sensitive than regular scroll
-        } else if (e.deltaY !== 0) {
-          // Vertical scroll
-          scrollDelta = e.deltaY
-          sensitivity = 0.001
-        } else {
-          // Horizontal scroll - 2x boost
-          scrollDelta = e.deltaX * 2
-          sensitivity = 0.001
-        }
+        // Apply exponential scaling for more responsive feel
+        const scaleDiff = scale - lastPinchScale
+        const zoomDelta = scaleDiff * currentZoom * 2
+        const newZoom = Math.min(Math.max(0.1, currentZoom + zoomDelta), 3)
         
-        const delta = -scrollDelta * sensitivity
-        const newZoom = Math.min(Math.max(0.1, currentZoom + delta), 3)
-        
-        if (newZoom !== currentZoom) {
-          // Calculate mouse position relative to container
+        if (Math.abs(newZoom - currentZoom) > 0.01) {
+          // Calculate pinch center relative to container
           const rect = container.getBoundingClientRect()
-          const mouseX = e.clientX - rect.left
-          const mouseY = e.clientY - rect.top
+          const centerX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left
+          const centerY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
           
-          // Get current position and scale from the element
+          // Get current position and scale
           const currentX = gsap.getProperty(canvas, 'x') as number
           const currentY = gsap.getProperty(canvas, 'y') as number
           const currentScale = gsap.getProperty(canvas, 'scale') as number
           
-          // Calculate new position to keep point under mouse stationary
-          // With transformOrigin: center center (7500, 7500)
-          // formula: newPos = mousePos - 7500 - (mousePos - currentPos - 7500) * (newScale / oldScale)
+          // Calculate new position
           const scaleRatio = newZoom / currentScale
-          const newX = mouseX - 7500 - (mouseX - currentX - 7500) * scaleRatio
-          const newY = mouseY - 7500 - (mouseY - currentY - 7500) * scaleRatio
+          const newX = centerX - 7500 - (centerX - currentX - 7500) * scaleRatio
+          const newY = centerY - 7500 - (centerY - currentY - 7500) * scaleRatio
 
           currentZoom = newZoom
+          lastPinchScale = scale
           setZoomLevel(newZoom)
           setCurrentZoom(newZoom)
-          
           gsap.to(canvas, {
             scale: newZoom,
             x: newX,
             y: newY,
-            duration: e.ctrlKey ? 0.1 : 0.3,  // Faster response for pinch
+            duration: 0.1,
             ease: 'power2.out',
             overwrite: 'auto'
           })
         }
       }
+    }
 
-      container.addEventListener('wheel', handleWheel, { passive: false })
+    container.addEventListener('touchstart', handleTouchStart, { passive: false })
+    container.addEventListener('touchmove', handleTouchMove, { passive: false })
 
-      // Touch gestures for pinch-to-zoom
-      let initialPinchDistance = 0
-      let lastPinchScale = 1
-
-      const getTouchDistance = (touch1: Touch, touch2: Touch) => {
-        const dx = touch2.clientX - touch1.clientX
-        const dy = touch2.clientY - touch1.clientY
-        return Math.sqrt(dx * dx + dy * dy)
-      }
-
-      const handleTouchStart = (e: TouchEvent) => {
-        if (e.touches.length === 2) {
-          // Start pinch gesture
-          initialPinchDistance = getTouchDistance(e.touches[0], e.touches[1])
-          // initialZoom = currentZoom
-          lastPinchScale = 1
-        }
-      }
-
-      const handleTouchMove = (e: TouchEvent) => {
-        if (e.touches.length === 2) {
-          e.preventDefault()
-          
-          const currentDistance = getTouchDistance(e.touches[0], e.touches[1])
-          const scale = currentDistance / initialPinchDistance
-          
-          // Apply exponential scaling for more responsive feel
-          const scaleDiff = scale - lastPinchScale
-          const zoomDelta = scaleDiff * currentZoom * 2
-          const newZoom = Math.min(Math.max(0.1, currentZoom + zoomDelta), 3)
-          
-          if (Math.abs(newZoom - currentZoom) > 0.01) {
-            // Calculate pinch center relative to container
-            const rect = container.getBoundingClientRect()
-            const centerX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left
-            const centerY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
-            
-            // Get current position and scale
-            const currentX = gsap.getProperty(canvas, 'x') as number
-            const currentY = gsap.getProperty(canvas, 'y') as number
-            const currentScale = gsap.getProperty(canvas, 'scale') as number
-            
-            // Calculate new position
-            const scaleRatio = newZoom / currentScale
-            const newX = centerX - 7500 - (centerX - currentX - 7500) * scaleRatio
-            const newY = centerY - 7500 - (centerY - currentY - 7500) * scaleRatio
-
-            currentZoom = newZoom
-            lastPinchScale = scale
-            setZoomLevel(newZoom)
-            setCurrentZoom(newZoom)
-            gsap.to(canvas, {
-              scale: newZoom,
-              x: newX,
-              y: newY,
-              duration: 0.1,
-              ease: 'power2.out',
-              overwrite: 'auto'
-            })
-          }
-        }
-      }
-
-      container.addEventListener('touchstart', handleTouchStart, { passive: false })
-      container.addEventListener('touchmove', handleTouchMove, { passive: false })
-
-      // 3D parallax effect - apply to the entire canvas plane
-      // Set up 3D perspective on container, canvas will tilt as a unified plane
-      gsap.set(container, { perspective: 1200, perspectiveOrigin: 'center center' })
-      gsap.set(canvas, { transformStyle: 'preserve-3d', force3D: true })
+    // 3D parallax effect - apply to the entire canvas plane
+    // Set up 3D perspective on container, canvas will tilt as a unified plane
+    gsap.set(container, { perspective: 1200, perspectiveOrigin: 'center center' })
+    gsap.set(canvas, { transformStyle: 'preserve-3d', force3D: true })
+    
+    const handleMouseMove = (e: MouseEvent) => {
+      // Skip parallax effect when in edit mode
+      if (isEditMode) return
       
-      const handleMouseMove = (e: MouseEvent) => {
-        // Skip parallax effect when in edit mode
-        if (isEditMode) return
-        
-        // Get viewport center (the fulcrum/neutral point)
-        const centerX = window.innerWidth / 2
-        const centerY = window.innerHeight / 2
-        
-        // Calculate mouse offset from center
-        const deltaX = e.clientX - centerX
-        const deltaY = e.clientY - centerY
-        
-        // Calculate distance from center for z-depth
-        const maxDistance = Math.sqrt(centerX * centerX + centerY * centerY)
-        const distanceFromCenter = Math.sqrt(deltaX * deltaX + deltaY * deltaY)
-        const normalizedDistance = distanceFromCenter / maxDistance
-        
-        // Tilt the entire canvas plane toward the cursor
-        const maxTilt = 5 // Maximum tilt in degrees
-        const rotationY = -(deltaX / centerX) * maxTilt
-        const rotationX = (deltaY / centerY) * maxTilt
-        
-        // Z-axis: canvas lifts up when cursor is away from center (creating depth)
-        // Inverted so closer to cursor = lift up, farther = sink down
-        const maxZ = 30
-        const z = -normalizedDistance * maxZ
-        
-        gsap.to(canvas, {
-          rotationX: rotationX,
-          rotationY: rotationY,
-          z: z,
-          duration: 0.5,
-          ease: 'power2.out',
-          overwrite: 'auto'
-        })
-      }
+      // Get viewport center (the fulcrum/neutral point)
+      const centerX = window.innerWidth / 2
+      const centerY = window.innerHeight / 2
       
-      // Reset parallax when mouse leaves or edit mode is enabled
-      const handleMouseLeave = () => {
-        gsap.to(canvas, {
-          rotationX: 0,
-          rotationY: 0,
-          z: 0,
-          duration: 0.6,
-          ease: 'power2.out',
-          overwrite: 'auto'
-        })
-      }
+      // Calculate mouse offset from center
+      const deltaX = e.clientX - centerX
+      const deltaY = e.clientY - centerY
       
-      container.addEventListener('mousemove', handleMouseMove)
-      container.addEventListener('mouseleave', handleMouseLeave)
+      // Calculate distance from center for z-depth
+      const maxDistance = Math.sqrt(centerX * centerX + centerY * centerY)
+      const distanceFromCenter = Math.sqrt(deltaX * deltaX + deltaY * deltaY)
+      const normalizedDistance = distanceFromCenter / maxDistance
+      
+      // Tilt the entire canvas plane toward the cursor
+      const maxTilt = 5 // Maximum tilt in degrees
+      const rotationY = -(deltaX / centerX) * maxTilt
+      const rotationX = (deltaY / centerY) * maxTilt
+      
+      // Z-axis: canvas lifts up when cursor is away from center (creating depth)
+      // Inverted so closer to cursor = lift up, farther = sink down
+      const maxZ = 30
+      const z = -normalizedDistance * maxZ
+      
+      gsap.to(canvas, {
+        rotationX: rotationX,
+        rotationY: rotationY,
+        z: z,
+        duration: 0.5,
+        ease: 'power2.out',
+        overwrite: 'auto'
+      })
+    }
+    
+    // Reset parallax when mouse leaves or edit mode is enabled
+    const handleMouseLeave = () => {
+      gsap.to(canvas, {
+        rotationX: 0,
+        rotationY: 0,
+        z: 0,
+        duration: 0.6,
+        ease: 'power2.out',
+        overwrite: 'auto'
+      })
+    }
+    
+    container.addEventListener('mousemove', handleMouseMove)
+    container.addEventListener('mouseleave', handleMouseLeave)
 
-      // Reset parallax when edit mode changes
-      if (isEditMode) {
-        handleMouseLeave()
+    // Reset parallax when edit mode changes
+    if (isEditMode) {
+      handleMouseLeave()
+    }
+
+    // Canvas-level dragging for panning all photos together
+    // Disable in edit mode to allow photo dragging
+    let draggable: Draggable[] | null = null
+    if (!isEditMode) {
+      draggable = Draggable.create(canvas, {
+        type: 'x,y',
+        bounds: container,
+        inertia: true,
+        cursor: 'grab',
+        activeCursor: 'grabbing',
+        allowEventDefault: false,
+        onClick: function() {
+          // Allow clicks to pass through
+        },
+      })
+    }
+
+    canvasDraggableRef.current = draggable
+
+    return () => {
+      container.removeEventListener('wheel', handleWheel)
+      container.removeEventListener('mousemove', handleMouseMove)
+      container.removeEventListener('touchstart', handleTouchStart)
+      container.removeEventListener('touchmove', handleTouchMove)
+      if (draggable && draggable[0]) {
+        draggable[0].kill()
       }
+    }
+  }, { scope: canvasContainerRef, dependencies: [activeSetId, isEditMode] })
 
-      // Canvas-level dragging for panning all photos together
-      // Disable in edit mode to allow photo dragging
-      let draggable: Draggable[] | null = null
-      if (!isEditMode) {
-        draggable = Draggable.create(canvas, {
-          type: 'x,y',
-          bounds: container,
-          inertia: true,
-          cursor: 'grab',
-          activeCursor: 'grabbing',
-          allowEventDefault: false,
-          onClick: function() {
-            // Allow clicks to pass through
-          },
-        })
-      }
-
-      canvasDraggableRef.current = draggable
-
-      return () => {
-        container.removeEventListener('wheel', handleWheel)
-        container.removeEventListener('mousemove', handleMouseMove)
-        container.removeEventListener('touchstart', handleTouchStart)
-        container.removeEventListener('touchmove', handleTouchMove)
-        if (draggable && draggable[0]) {
-          draggable[0].kill()
-        }
-      }
-    }, container)
-
-    return () => ctx.revert()
-  }, [activeSetId, isEditMode])
-
-  useLayoutEffect(() => {
+  useGSAP(() => {
     const el = hoverLabelRef.current
     if (!el) return
 

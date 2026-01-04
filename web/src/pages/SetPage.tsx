@@ -1,6 +1,7 @@
-import { useLayoutEffect, useMemo, useEffect, useCallback } from 'react'
+import { useMemo, useEffect, useCallback } from 'react'
 import { gsap } from 'gsap'
 import { Flip } from 'gsap/all'
+import { useGSAP } from '@gsap/react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getPhotoSet } from '../data/photoSets'
 import { useFlipBridge } from '../flip/flipBridge'
@@ -19,7 +20,7 @@ export default function SetPage() {
     return () => setActiveSetId(null)
   }, [id, setActiveSetId])
 
-  useLayoutEffect(() => {
+  useGSAP(() => {
     gsap.registerPlugin(Flip)
     const pending = consumePendingFlip()
     if (!pending) return
