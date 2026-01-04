@@ -177,9 +177,9 @@ export default function DynamicIsland() {
     >
       {/* Home Content */}
       {!islandSetId && (
-          <div ref={homeContentRef} className="brand" style={{ textAlign: 'center' }}>
+          <h2 ref={homeContentRef} className="island-title" style={{ textAlign: 'center' }}>
             komplete.chaos
-          </div>
+          </h2>
       )}
 
       {/* Set Content */}
@@ -194,7 +194,7 @@ export default function DynamicIsland() {
             onClick={startClose}
             aria-label="Close"
           >
-            ✕
+            ←
           </button>
           <div className="island-preview-wrapper">
             <div id="dynamic-island-hero-slot" className="set-hero-slot">

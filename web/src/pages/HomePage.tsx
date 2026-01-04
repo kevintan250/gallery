@@ -3,10 +3,15 @@ import { flushSync } from 'react-dom'
 import { gsap } from 'gsap'
 import { Draggable, Flip, Observer } from 'gsap/all'
 import { getPhotoSet, getSetPreviewPhoto, photoSets } from '../data/photoSets'
+import bluepaper from '../assets/bluepaper.png'
 import { useGallery } from '../context/useGallery'
 import EditablePhoto from '../components/EditablePhoto'
 
 export default function HomePage() {
+  // Optional landing background image from Vite env: VITE_LANDING_BG
+  // Set in .env as VITE_LANDING_BG=/path/to/image.jpg
+  const landingBgEnv = (import.meta as any).env?.VITE_LANDING_BG as string | undefined
+  const landingBg = landingBgEnv ?? bluepaper
   const {
     activeSetId,
     setActiveSetId,
@@ -1678,7 +1683,7 @@ export default function HomePage() {
                       <line x1={-40 / currentZoom} y1="0" x2={40 / currentZoom} y2="0" stroke="#3b82f6" strokeWidth={2 / currentZoom} />
                       <line x1="0" y1={-40 / currentZoom} x2="0" y2={40 / currentZoom} stroke="#3b82f6" strokeWidth={2 / currentZoom} />
                       {/* Center circle */}
-                      <circle cx="0" cy="0" r={8 / currentZoom} fill="white" stroke="#3b82f6" strokeWidth={2 / currentZoom} />
+                      <circle cx="0" cy="0" r={8 / currentZoom} fill="#FBF5DF" stroke="#3b82f6" strokeWidth={2 / currentZoom} />
                       <circle cx="0" cy="0" r={3 / currentZoom} fill="#3b82f6" />
                       {/* Label */}
                       <text x="0" y={-50 / currentZoom} textAnchor="middle" fill="#3b82f6" fontSize={14 / currentZoom} fontWeight="600" fontFamily="monospace">
@@ -1772,7 +1777,7 @@ export default function HomePage() {
           </section>
         )
       ) : (
-        <section className="landing">
+        <section className="landing" style={landingBg ? { backgroundImage: `url(${landingBg})` } : undefined}>
           <div className="hscroll-pin" ref={rootRef}>
             <div className="hscroll">
               <div className="hscroll-track" ref={trackRef}>

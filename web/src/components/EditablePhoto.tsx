@@ -184,7 +184,7 @@ export default function EditablePhoto({ photo, isEditMode, onUpdate, canvasScale
               width: `${56 / canvasScale}px`,
               height: `${56 / canvasScale}px`,
               background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-              border: `${4 / canvasScale}px solid white`,
+              border: `${4 / canvasScale}px solid #FBF5DF`,
               borderRadius: '50%',
               cursor: 'nwse-resize',
               zIndex: 10,
@@ -206,7 +206,7 @@ export default function EditablePhoto({ photo, isEditMode, onUpdate, canvasScale
             }}
           >
             {/* Resize icon */}
-            <svg width={24 / canvasScale} height={24 / canvasScale} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <svg width={24 / canvasScale} height={24 / canvasScale} viewBox="0 0 24 24" fill="none" stroke="#FBF5DF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="15 3 21 3 21 9"></polyline>
               <polyline points="9 21 3 21 3 15"></polyline>
               <line x1="21" y1="3" x2="14" y2="10"></line>
@@ -222,7 +222,7 @@ export default function EditablePhoto({ photo, isEditMode, onUpdate, canvasScale
               top: `${8 / canvasScale}px`,
               left: `${8 / canvasScale}px`,
               background: 'rgba(0,0,0,0.7)',
-              color: 'white',
+              color: '#FBF5DF',
               padding: `${4 / canvasScale}px ${8 / canvasScale}px`,
               borderRadius: `${4 / canvasScale}px`,
               fontSize: `${11 / canvasScale}px`,

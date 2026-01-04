@@ -1,12 +1,25 @@
 .page {
   --page-padding: clamp(16px, 4vw, 48px);
   min-height: 100vh;
-  color: #0b0f1c;
+  color: var(--text);
   background: linear-gradient(145deg, #f7f9ff, #eef3ff 60%, #f6f8fb);
   background-attachment: fixed;
   padding: 0;
   display: flex;
   flex-direction: column;
+}
+
+/* DM Serif Display utility classes */
+.dm-serif-display-regular {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.dm-serif-display-regular-italic {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-style: italic;
 }
 
 
@@ -21,10 +34,10 @@
   gap: 8px;
   padding: 10px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(11, 15, 28, 0.12);
-  color: rgba(11, 15, 28, 0.75);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 10px 40px rgba(11, 15, 28, 0.08);
+  border: 1px solid rgba(36, 59, 128, 0.12);
+  color: rgba(36, 59, 128, 0.75);
+  background: rgba(251, 245, 223, 0.72);
+  box-shadow: 0 10px 40px rgba(36, 59, 128, 0.08);
   font-size: 13px;
 }
 
@@ -35,6 +48,29 @@
   min-height: 100vh;
 }
 
+/* Optional landing background image layer. Set the image by applying
+   `background-image` on the .landing element (e.g. inline style or CSS).
+   The pseudo-element will inherit and display it behind content. */
+.landing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: inherit;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  opacity: 1;
+  transition: opacity 300ms ease, transform 400ms ease;
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+
+/* Ensure main landing content sits above the background layer */
+.landing > * {
+  position: relative;
+  z-index: 1;
+}
 .hscroll-pin {
   position: relative;
   height: 100vh;
@@ -54,9 +90,9 @@
 .moving-preview {
   border-radius: 18px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(251, 245, 223, 0.9);
   border: none;
-  box-shadow: 0 16px 36px rgba(11, 15, 28, 0.14);
+  box-shadow: 0 16px 36px rgba(36, 59, 128, 0.14);
 }
 
 .moving-preview img {
@@ -103,9 +139,9 @@
 
 .hover-label-inner {
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(11, 15, 28, 0.1);
-  box-shadow: 0 12px 28px rgba(11, 15, 28, 0.14);
+  background: rgba(251, 245, 223, 0.82);
+  border: 1px solid rgba(36, 59, 128, 0.1);
+  box-shadow: 0 12px 28px rgba(36, 59, 128, 0.14);
   padding: 10px 12px;
   max-width: min(72vw, 420px);
 }
@@ -123,7 +159,7 @@
 
 .hover-label-subtitle {
   margin-top: 4px;
-  color: rgba(11, 15, 28, 0.65);
+  color: rgba(36, 59, 128, 0.65);
   font-size: 16px;
 }
 
@@ -153,7 +189,7 @@
   aspect-ratio: 3/2;
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 16px 36px rgba(11, 15, 28, 0.14);
+  box-shadow: 0 16px 36px rgba(36, 59, 128, 0.14);
   transition: box-shadow 160ms ease;
 }
 
@@ -176,7 +212,7 @@
 }
 
 .hscroll-subtitle {
-  color: rgba(11, 15, 28, 0.65);
+  color: rgba(36, 59, 128, 0.65);
   font-size: 13px;
 }
 
@@ -197,7 +233,7 @@
   gap: 0;
   align-items: center;
   position: fixed;
-  top: 0;
+  top: 12px;
   left: 0;
   right: 0;
   /* Above the fixed side bars so button shadows aren't clipped */
@@ -213,13 +249,12 @@
   justify-content: center;
   align-items: center;
   gap: 4px;
-  padding: 6px 20px 6px 6px;
-  min-height: 40px;
+  padding: 10px 26px 10px 10px;
+  min-height: 56px;
   position: relative;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(11, 15, 28, 0.1);
-  box-shadow: 0 4px 12px rgba(11, 15, 28, 0.06);
+  background: rgba(251, 245, 223, 0.85);
+  box-shadow: 0 4px 12px rgba(36, 59, 128, 0.06);
   backdrop-filter: blur(12px);
   pointer-events: auto;
   transition: box-shadow 160ms ease;
@@ -240,34 +275,41 @@
 
 .dynamic-island--home {
   /* Visually re-center the title inside the pill */
-  padding: 6px 20px 6px 28px;
+  padding: 10px 26px;
+}
+
+.dynamic-island--home .island-title {
+  margin-left: 0;
 }
 
 .dynamic-island:hover {
-  box-shadow: 0 12px 28px rgba(11, 15, 28, 0.11);
+  box-shadow: 0 12px 28px rgba(36, 59, 128, 0.11);
+}
+
+/* Landing-specific: white-ish shadows to simulate dark-mode elevation */
+.landing .dynamic-island {
+  box-shadow: 0 6px 20px rgba(251, 245, 223, 0.18);
 }
 
 .island-close-btn {
-  width: 28px !important;
+  width: 40px !important;
   height: 28px !important;
-  min-width: 28px;
+  min-width: 40px;
   min-height: 28px;
-  border-radius: 50% !important;
   padding: 0 !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff !important;
-  border: none;
-  color: rgba(11, 15, 28, 0.45);
-  font-size: 14px;
+  background: transparent !important;
+  color: rgba(36, 59, 128, 0.45);
+  font-size: 20px;
   cursor: pointer;
   transition: color 200ms ease, transform 120ms ease;
   box-shadow: none;
 }
 
 .island-close-btn:hover {
-  color: rgba(11, 15, 28, 0.85);
+  color: rgba(36, 59, 128, 0.85);
   transform: scale(1.05) !important;
 }
 
@@ -276,10 +318,10 @@
 }
 
 .island-preview-wrapper {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 6px;
   overflow: visible;
   background: transparent;
@@ -287,8 +329,8 @@
 }
 
 .island-preview-wrapper .set-hero-slot {
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
   position: absolute;
   top: 0;
   left: 0;
@@ -299,10 +341,10 @@
 }
 
 .island-preview {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 6px;
   overflow: hidden;
   background: transparent;
@@ -317,8 +359,8 @@
 
 .island-title {
   margin: 0;
-  margin-left: 8px;
-  font-size: 16px;
+  margin-left: 12px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 28px;
@@ -334,8 +376,8 @@
   justify-content: center;
   padding: 0;
   border-radius: 18px;
-  background: #fff;
-  color: rgba(11, 15, 28, 0.75);
+  background: #FBF5DF;
+  color: rgba(36, 59, 128, 0.75);
   border: none;
   font-size: 18px;
   font-family: monospace;
@@ -355,9 +397,9 @@
 }
 
 .back-btn-vertical:hover {
-  background: #fff;
+  background: #FBF5DF;
   /* Match the preview hover shadow behavior: shadow only on hover */
-  box-shadow: 0 16px 36px rgba(11, 15, 28, 0.14);
+  box-shadow: 0 16px 36px rgba(36, 59, 128, 0.14);
 }
 
 .set-hero-slot {
@@ -379,7 +421,7 @@
 }
 
 .set-subtitle {
-  color: rgba(11, 15, 28, 0.65);
+  color: rgba(36, 59, 128, 0.65);
   font-size: 13px;
 }
 
@@ -408,19 +450,19 @@
   position: absolute;
   border-radius: 18px;
   overflow: visible;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(251, 245, 223, 0.9);
   border: none;
-  box-shadow: 0 16px 36px rgba(11, 15, 28, 0.14);
+  box-shadow: 0 16px 36px rgba(36, 59, 128, 0.14);
   transition: box-shadow 200ms ease;
 }
 
 .set-grid-item.editable {
-  box-shadow: 0 16px 36px rgba(11, 15, 28, 0.14);
+  box-shadow: 0 16px 36px rgba(36, 59, 128, 0.14);
   overflow: visible;
 }
 
 .set-grid-item.selected {
-  box-shadow: 0 16px 36px rgba(11, 15, 28, 0.14);
+  box-shadow: 0 16px 36px rgba(36, 59, 128, 0.14);
   z-index: 100;
 }
 
@@ -449,7 +491,7 @@ button {
   padding: 10px 14px;
   font-size: 14px;
   font-weight: 600;
-  color: #0b0f1c;
+  color: var(--text);
   background: linear-gradient(90deg, #d7f2ff, #36c3ff);
   cursor: pointer;
   transition: transform 120ms ease, box-shadow 160ms ease, background 200ms ease;
@@ -466,22 +508,22 @@ button:not(.hscroll-preview):not(.back-btn-vertical):not(.island-close-btn):acti
 }
 
 button.ghost {
-  background: rgba(11, 15, 28, 0.04);
-  color: rgba(11, 15, 28, 0.75);
-  border: 1px solid rgba(11, 15, 28, 0.12);
+  background: rgba(36, 59, 128, 0.04);
+  color: rgba(36, 59, 128, 0.75);
+  border: 1px solid rgba(36, 59, 128, 0.12);
   box-shadow: none;
   transition: transform 200ms ease, background 200ms ease, border-color 200ms ease;
 }
 
 button.ghost:hover {
   transform: translateX(-4px);
-  background: rgba(11, 15, 28, 0.06);
-  border-color: rgba(11, 15, 28, 0.18);
+  background: rgba(36, 59, 128, 0.06);
+  border-color: rgba(36, 59, 128, 0.18);
 }
 
 button.accent {
   background: linear-gradient(120deg, #f2a65a, #f286c4);
-  color: #0a0c12;
+  color: var(--text);
 }
 
 @media (max-width: 960px) {
@@ -495,3 +537,13 @@ button.accent {
     grid-template-columns: 1fr;
   }
 }
+
+/* Landing-scoped white shadows for previews and grid items */
+.landing .hscroll-preview .flip-target,
+.landing .hscroll-preview .flip-target img,
+.landing .moving-preview,
+.landing .set-grid-item,
+.landing .set-grid-item img {
+  box-shadow: 0 16px 36px rgba(251, 245, 223, 0.14) !important;
+}
+

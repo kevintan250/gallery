@@ -8,7 +8,7 @@ export default function AppShell() {
   return (
     <GalleryProvider>
       <div className="page">
-        <div style={{ position: 'fixed', top: '24px', left: '0', right: '0', display: 'flex', justifyContent: 'center', zIndex: 100, pointerEvents: 'none' }}>
+        <div style={{ position: 'fixed', top: '40px', left: '0', right: '0', display: 'flex', justifyContent: 'center', zIndex: 100, pointerEvents: 'none' }}>
           <div style={{ pointerEvents: 'auto' }}>
             <DynamicIsland />
           </div>
