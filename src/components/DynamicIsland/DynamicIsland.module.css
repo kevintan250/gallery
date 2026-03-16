@@ -17,26 +17,28 @@
   padding: 10px 24px;
   border-radius: 999px;
   background: #ffffff;
-  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.15), 0 1px 3px rgba(255, 255, 255, 0.1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
   color: #1a1a1a;
   min-width: 48px;
   min-height: 44px;
-  transition: background 0.4s, box-shadow 0.3s, color 0.4s;
+  transition: background 0.5s ease, box-shadow 0.5s ease, color 0.5s ease;
   cursor: pointer;
 }
 
 .pill:hover {
-  box-shadow: 0 4px 24px rgba(255, 255, 255, 0.25), 0 2px 8px rgba(255, 255, 255, 0.15);
+  background: #e8f0f8;
+  box-shadow: 0 1px 6px rgba(26, 58, 92, 0.1);
 }
 
 .collectionMode .pill {
   background: var(--cyan-deep);
-  box-shadow: 0 2px 12px rgba(26, 58, 92, 0.3), 0 1px 3px rgba(26, 58, 92, 0.15);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   color: #ffffff;
 }
 
 .collectionMode .pill:hover {
-  box-shadow: 0 4px 24px rgba(26, 58, 92, 0.45), 0 2px 8px rgba(26, 58, 92, 0.25);
+  background: #15334f;
+  box-shadow: 0 1px 6px rgba(26, 58, 92, 0.15);
 }
 
 .brandBtn {
