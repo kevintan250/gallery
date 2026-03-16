@@ -33,7 +33,7 @@
 .brandBtn {
   font-family: var(--font-display);
   font-size: 0.85rem;
-  font-weight: 750;
+  font-weight: 700;
   color: var(--cyan-deep);
 }
 
@@ -47,7 +47,7 @@
 .title {
   font-family: var(--font-display);
   font-size: 0.9rem;
-  font-weight: 750;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
