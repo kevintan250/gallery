@@ -123,23 +123,30 @@ export default function CollectionCanvas({ collection, onImageClick }) {
       dragState.current.dragging = false
     })
 
-    // Zoom with wheel
+    // Wheel: use deltaX/deltaY to pan, only zoom on pinch (ctrlKey)
     const handleWheel = (e) => {
       e.preventDefault()
-      const scaleFactor = e.deltaY > 0 ? 0.95 : 1.05
-      const newScale = Math.max(0.4, Math.min(2.5, world.scale.x * scaleFactor))
 
-      // Zoom toward pointer
-      const rect = app.canvas.getBoundingClientRect()
-      const mouseX = (e.clientX - rect.left) * (app.screen.width / rect.width)
-      const mouseY = (e.clientY - rect.top) * (app.screen.height / rect.height)
+      if (e.ctrlKey) {
+        // Trackpad pinch-to-zoom (browsers fire wheel with ctrlKey)
+        const scaleFactor = e.deltaY > 0 ? 0.97 : 1.03
+        const newScale = Math.max(0.4, Math.min(2.5, world.scale.x * scaleFactor))
 
-      const worldMouseX = (mouseX - world.x) / world.scale.x
-      const worldMouseY = (mouseY - world.y) / world.scale.y
+        const rect = app.canvas.getBoundingClientRect()
+        const mouseX = (e.clientX - rect.left) * (app.screen.width / rect.width)
+        const mouseY = (e.clientY - rect.top) * (app.screen.height / rect.height)
 
-      world.scale.set(newScale)
-      world.x = mouseX - worldMouseX * newScale
-      world.y = mouseY - worldMouseY * newScale
+        const worldMouseX = (mouseX - world.x) / world.scale.x
+        const worldMouseY = (mouseY - world.y) / world.scale.y
+
+        world.scale.set(newScale)
+        world.x = mouseX - worldMouseX * newScale
+        world.y = mouseY - worldMouseY * newScale
+      } else {
+        // Two-finger scroll → pan
+        world.x -= e.deltaX
+        world.y -= e.deltaY
+      }
       clampWorld()
     }
 
