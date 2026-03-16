@@ -61,7 +61,7 @@ export default function DynamicIsland() {
         {isCollection ? (
           <>
             <button className={styles.backBtn} onClick={() => transitionBack()}>
-              ←
+              {'<'}
             </button>
             <span className={styles.title}>
               {currentCollection?.title || 'Collection'}
