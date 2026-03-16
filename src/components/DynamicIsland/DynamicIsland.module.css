@@ -21,13 +21,11 @@
   color: #1a1a1a;
   min-width: 48px;
   min-height: 44px;
-  transition: background 0.4s, box-shadow 0.3s, color 0.4s, transform 0.3s;
+  transition: background 0.4s, box-shadow 0.3s, color 0.4s;
   cursor: pointer;
-  transform-origin: center center;
 }
 
 .pill:hover {
-  transform: scale(1.04);
   box-shadow: 0 4px 24px rgba(255, 255, 255, 0.25), 0 2px 8px rgba(255, 255, 255, 0.15);
 }
 
