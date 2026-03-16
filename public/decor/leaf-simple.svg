@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200" fill="white">
+  <path d="M60 190 Q60 170 60 20 Q20 60 15 100 Q10 150 60 190 Z"/>
+  <path d="M60 190 Q60 170 60 20 Q100 60 105 100 Q110 150 60 190 Z"/>
+  <line x1="60" y1="190" x2="60" y2="20" stroke="rgba(0,0,0,0.15)" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,58 @@
+:root {
+  /* Cyanotype palette */
+  --cyan-deep:    #1a3a5c;
+  --cyan-mid:     #2d5a8e;
+  --cyan-light:   #4a7fb5;
+  --cyan-pale:    #8ab4d4;
+
+  /* Paper palette */
+  --paper-warm:   #f5f0eb;
+  --paper-shadow: #e8e0d5;
+
+  /* Typography */
+  --font-display: var(--playfair), Georgia, serif;
+  --font-body:    var(--dm-sans), system-ui, sans-serif;
+  --font-mono:    'DM Mono', monospace;
+
+  /* Motion */
+  --ease-wash:    cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-develop: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--cyan-deep);
+  color: white;
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}

@@ -1,0 +1,24 @@
+{
+  "name": "gallery",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "generate-placeholders": "node scripts/generate-placeholders.js",
+    "generate-decor": "node scripts/generate-decor.js",
+    "scaffold": "yarn generate-placeholders && yarn generate-decor"
+  },
+  "dependencies": {
+    "next": "^14",
+    "react": "^18",
+    "react-dom": "^18",
+    "gsap": "^3.13",
+    "@gsap/react": "^2",
+    "pixi.js": "^8"
+  },
+  "devDependencies": {
+    "sharp": "^0.33"
+  }
+}
