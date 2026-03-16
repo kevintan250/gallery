@@ -12,6 +12,8 @@ export default function CollectionCanvas({ collection, onImageClick }) {
   const dragState = useRef({ dragging: false, startX: 0, startY: 0, worldStartX: 0, worldStartY: 0, moved: false })
   const [loaded, setLoaded] = useState(false)
 
+  const cleanupRef = useRef(null)
+
   const initPixi = useCallback(async () => {
     const PIXI = await import('pixi.js')
 
@@ -197,11 +199,15 @@ export default function CollectionCanvas({ collection, onImageClick }) {
     window.addEventListener('resize', handleResize)
 
     // Store cleanup refs
-    containerRef.current._cleanup = () => {
+    const canvasEl = app.canvas
+    cleanupRef.current = () => {
       window.removeEventListener('resize', handleResize)
-      app.canvas.removeEventListener('wheel', handleWheel)
-      app.canvas.removeEventListener('touchmove', handleTouchMove)
-      app.canvas.removeEventListener('touchend', handleTouchEnd)
+      canvasEl.removeEventListener('wheel', handleWheel)
+      canvasEl.removeEventListener('touchmove', handleTouchMove)
+      canvasEl.removeEventListener('touchend', handleTouchEnd)
+      if (canvasEl.parentNode) {
+        canvasEl.parentNode.removeChild(canvasEl)
+      }
       app.destroy(true, { children: true })
     }
   }, [collection, onImageClick])
@@ -209,7 +215,7 @@ export default function CollectionCanvas({ collection, onImageClick }) {
   useEffect(() => {
     initPixi()
     return () => {
-      containerRef.current?._cleanup?.()
+      cleanupRef.current?.()
     }
   }, [initPixi])
 
