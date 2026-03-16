@@ -1,18 +1,13 @@
-import { Playfair_Display, DM_Sans } from 'next/font/google'
+import { Syne } from 'next/font/google'
 import '@/styles/globals.css'
 import { TransitionProvider } from '@/context/TransitionContext'
 import DynamicIsland from '@/components/DynamicIsland/DynamicIsland'
 import WashOverlay from '@/components/WashOverlay/WashOverlay'
 
-const playfair = Playfair_Display({
+const syne = Syne({
   subsets: ['latin'],
-  variable: '--playfair',
-  display: 'swap',
-})
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  variable: '--dm-sans',
+  variable: '--syne',
+  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
 })
 
@@ -23,7 +18,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${dmSans.variable}`}>
+    <html lang="en" className={syne.variable}>
       <body>
         <TransitionProvider>
           <DynamicIsland />

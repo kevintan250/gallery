@@ -69,11 +69,10 @@ export default function DynamicIsland() {
           </>
         ) : (
           <button
-            className={styles.hamburger}
+            className={styles.brandBtn}
             onClick={() => setExpanded(!expanded)}
-            aria-label="Menu"
           >
-            <span /><span /><span />
+            komplete.chaos
           </button>
         )}
       </div>

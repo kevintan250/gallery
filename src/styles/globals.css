@@ -10,8 +10,8 @@
   --paper-shadow: #e8e0d5;
 
   /* Typography */
-  --font-display: var(--playfair), Georgia, serif;
-  --font-body:    var(--dm-sans), system-ui, sans-serif;
+  --font-display: var(--syne), system-ui, sans-serif;
+  --font-body:    var(--syne), system-ui, sans-serif;
   --font-mono:    'DM Mono', monospace;
 
   /* Motion */
