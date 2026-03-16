@@ -19,9 +19,17 @@ export default function HomePage() {
   const { scrollPositionRef } = useTransition()
 
   useGSAP(() => {
+    const wrapper = wrapperRef.current
+    const content = contentRef.current
+    if (!wrapper || !content) return
+
+    // Kill any existing ScrollSmoother to avoid conflicts
+    ScrollSmoother.get()?.kill()
+    ScrollTrigger.getAll().forEach(t => t.kill())
+
     smootherRef.current = ScrollSmoother.create({
-      wrapper: wrapperRef.current,
-      content: contentRef.current,
+      wrapper,
+      content,
       smooth: 1.2,
       effects: true,
     })
@@ -34,6 +42,7 @@ export default function HomePage() {
 
     return () => {
       smootherRef.current?.kill()
+      smootherRef.current = null
     }
   }, { scope: wrapperRef })
 
@@ -41,7 +50,11 @@ export default function HomePage() {
   useEffect(() => {
     return () => {
       if (smootherRef.current) {
-        scrollPositionRef.current = smootherRef.current.scrollTop()
+        try {
+          scrollPositionRef.current = smootherRef.current.scrollTop()
+        } catch (e) {
+          // ScrollSmoother may already be destroyed
+        }
       }
     }
   }, [scrollPositionRef])

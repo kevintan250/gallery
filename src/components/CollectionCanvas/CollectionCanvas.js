@@ -33,7 +33,7 @@ export default function CollectionCanvas({ collection, onImageClick }) {
     worldRef.current = world
     appRef.current = app
 
-    const { canvas, images } = collection.canvas
+    const { width: canvasWidth, height: canvasHeight, images } = collection.canvas
 
     // Load and create sprites
     const sprites = []
@@ -82,8 +82,8 @@ export default function CollectionCanvas({ collection, onImageClick }) {
     // Panning
     const clampWorld = () => {
       const scale = world.scale.x
-      const minX = -(canvas.width * scale - app.screen.width)
-      const minY = -(canvas.height * scale - app.screen.height)
+      const minX = -(canvasWidth * scale - app.screen.width)
+      const minY = -(canvasHeight * scale - app.screen.height)
       world.x = Math.max(minX, Math.min(0, world.x))
       world.y = Math.max(minY, Math.min(0, world.y))
     }
