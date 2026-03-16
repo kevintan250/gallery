@@ -33,8 +33,7 @@
 .brandBtn {
   font-family: var(--font-display);
   font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 400;
   cursor: pointer;
   color: inherit;
 }
@@ -49,8 +48,7 @@
 .title {
   font-family: var(--font-display);
   font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 400;
   text-transform: uppercase;
 }
 
@@ -72,8 +70,7 @@
   text-align: center;
   font-family: var(--font-display);
   font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 400;
   text-transform: uppercase;
   color: #1a1a1a;
   cursor: pointer;
