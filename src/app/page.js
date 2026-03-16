@@ -25,7 +25,6 @@ export default function HomePage() {
 
     // Kill any existing ScrollSmoother to avoid conflicts
     ScrollSmoother.get()?.kill()
-    ScrollTrigger.getAll().forEach(t => t.kill())
 
     smootherRef.current = ScrollSmoother.create({
       wrapper,
