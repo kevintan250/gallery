@@ -1,0 +1,68 @@
+/* Sticky Dynamic Island Menu Pill */
+:global(.dynamic-island) {
+  position: fixed;
+  z-index: 9999;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50px;
+  padding: 10px 16px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  will-change: transform;
+}
+
+:global(.dynamic-island.bottom) {
+  bottom: 2rem;
+  right: 2rem;
+}
+
+:global(.dynamic-island.top) {
+  top: 2rem;
+  right: 2rem;
+}
+
+:global(.island-menu) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:global(.island-item) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 20px;
+  cursor: pointer;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:global(.island-item:hover) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:global(.island-item:active) {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+:global(.island-icon) {
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:global(.island-label) {
+  display: flex;
+  align-items: center;
+}
