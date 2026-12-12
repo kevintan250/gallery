@@ -1,0 +1,16 @@
+{
+  "title": "Coastal",
+  "description": "At the meeting of land and water. A study in shifting edges, salt air, and the things the tide leaves behind.",
+  "note": "Along the waterline",
+  "order": 1,
+  "sample": true,
+  "draft": false,
+  "photos": [
+    { "src": "/src/assets/photos/coastal/01.jpg", "alt": "Blue sample image labeled Coastal 01; photograph to follow.", "caption": "Low tide, March" },
+    { "src": "/src/assets/photos/coastal/02.jpg", "alt": "Blue sample image labeled Coastal 02; photograph to follow.", "caption": "Sea spray at dawn" },
+    { "src": "/src/assets/photos/coastal/03.jpg", "alt": "Blue sample image labeled Coastal 03; photograph to follow.", "caption": "Driftwood and kelp" },
+    { "src": "/src/assets/photos/coastal/04.jpg", "alt": "Blue sample image labeled Coastal 04; photograph to follow.", "caption": "Foggy headlands" },
+    { "src": "/src/assets/photos/coastal/05.jpg", "alt": "Blue sample image labeled Coastal 05; photograph to follow.", "caption": "Tidepools, afternoon light" },
+    { "src": "/src/assets/photos/coastal/06.jpg", "alt": "Blue sample image labeled Coastal 06; photograph to follow.", "caption": "Cliff face geometry" }
+  ]
+}

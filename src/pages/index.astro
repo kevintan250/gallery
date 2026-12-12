@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro'
+import Botanicals from '../components/Botanicals.astro'
+import Filmstrip from '../components/Filmstrip.astro'
+import { publishedCollections, siteSettings } from '../lib/content'
+const collections = await publishedCollections()
+const settings = await siteSettings()
+---
+<Base>
+  <section class="hero" aria-labelledby="hero-title">
+    <Botanicals />
+    <h1 id="hero-title" class="hero-title">
+      <span data-hero>{settings.heroLineOne}</span>
+      <em data-hero>{settings.heroLineTwo}</em>
+    </h1>
+    <div class="hero-bottom" data-hero>
+      <p>{settings.introduction}</p>
+    </div>
+    <div class="exposure-scale" aria-hidden="true"><span>01</span><i></i><span>EXPOSED TO LIGHT</span><i></i><span>02</span></div>
+  </section>
+
+  <section id="collections" class="archive" aria-label="Collections">
+    <Botanicals variant="archive" />
+    {collections.map((collection, index) => <Filmstrip collection={collection} index={index} />)}
+    {collections.length === 0 && <p class="empty-archive">The next study is developing. Come back soon.</p>}
+  </section>
+
+  <section class="process-note" aria-labelledby="process-title" data-reveal>
+    <span class="process-mark" aria-hidden="true">&#10035;</span>
+    <div><p class="eyebrow">An exercise in looking</p><h2 id="process-title">Some things only emerge<br />when you slow down.</h2></div>
+    <p>Inspired by cyanotype: a meeting of light, time, and chemistry. An image appears, the paper remembers.</p>
+  </section>
+  {(settings.about || settings.email) && (
+    <section class="about-note" aria-labelledby="about-title">
+      <h2 id="about-title">Behind the impressions.</h2>
+      {settings.about && <p>{settings.about}</p>}
+      {settings.email && <a class="text-link" href={`mailto:${settings.email}`}>Get in touch <span aria-hidden="true">&#8599;</span></a>}
+    </section>
+  )}
+</Base>

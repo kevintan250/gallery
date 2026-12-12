@@ -1,0 +1,10 @@
+---
+import { withBase } from '../lib/paths'
+interface Props { variant?: 'hero' | 'archive' }
+const { variant = 'hero' } = Astro.props
+---
+<div class:list={['botanicals', `botanicals-${variant}`]} aria-hidden="true">
+  <img class="botanical botanical-fern" src={withBase('decor/fern.svg')} alt="" width="200" height="300" data-botanical />
+  <img class="botanical botanical-branch" src={withBase('decor/branch.svg')} alt="" width="200" height="200" data-botanical />
+  <img class="botanical botanical-seed" src={withBase('decor/seed-pod.svg')} alt="" width="160" height="240" data-botanical />
+</div>

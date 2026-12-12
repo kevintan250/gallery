@@ -1,0 +1,81 @@
+---
+import { Picture, getImage } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import { photoSource, publishedCollections, siteSettings } from '../../lib/content'
+import { collectionPath, plateNumber, withBase } from '../../lib/paths'
+
+export async function getStaticPaths() {
+  const collections = await publishedCollections()
+  return collections.map((collection, index) => ({
+    params: { id: collection.id },
+    props: { collection, index, next: collections[(index + 1) % collections.length] },
+  }))
+}
+
+interface Props {
+  collection: CollectionEntry<'collections'>
+  index: number
+  next: CollectionEntry<'collections'>
+}
+const { collection, next } = Astro.props
+const settings = await siteSettings()
+const { title, description, photos, sample } = collection.data
+const fullImages = await Promise.all(photos.map(async (photo) => {
+  const source = photoSource(photo.src)
+  const full = await getImage({ src: source, width: Math.min(2400, source.width), format: 'webp', quality: 90 })
+  return { ...photo, source, full }
+}))
+const first = fullImages[0]!
+---
+<Base title={`${title} - ${settings.brand}`} description={description} paper image={first.full.src}>
+  <section class="collection-intro" aria-labelledby="collection-title">
+    <a class="text-link back-link" href={withBase('#collections')}><span aria-hidden="true">&#8592;</span> All studies</a>
+    <h1 id="collection-title" data-hero>{title}<span aria-hidden="true">.</span></h1>
+    <p class="collection-description" data-hero>{description}</p>
+    {sample && <p class="sample-notice">Sample collection / These are labeled placeholders, not finished photographs.</p>}
+  </section>
+
+  <section class="photo-grid" aria-label={`${title} photographs`} data-gallery>
+    {fullImages.map((photo, photoIndex) => (
+      <figure class:list={['photo-plate', `photo-plate-${photoIndex % 3}`]} data-reveal>
+        <a
+          href={photo.full.src}
+          class="photo-link"
+          data-photo
+          data-caption={photo.caption}
+          data-alt={photo.alt}
+          data-width={photo.full.attributes.width}
+          data-height={photo.full.attributes.height}
+          aria-label={`Enlarge ${photo.caption}`}
+        >
+          <Picture src={photo.source} alt={photo.alt} widths={[480, 800, 1200]} sizes="(max-width: 700px) 90vw, 48vw" formats={['avif', 'webp']} loading={photoIndex === 0 ? 'eager' : 'lazy'} />
+        </a>
+        <figcaption><span class="eyebrow">{plateNumber(photoIndex)}</span><span>{photo.caption}</span></figcaption>
+      </figure>
+    ))}
+  </section>
+
+  <dialog class="lightbox" aria-labelledby="lightbox-title" data-lightbox>
+    <div class="lightbox-toolbar">
+      <h2 id="lightbox-title" class="eyebrow">{title} / <span data-lightbox-caption>{first.caption}</span></h2>
+      <form method="dialog"><button class="lightbox-close" aria-label="Close photograph"><span aria-hidden="true">&#215;</span></button></form>
+    </div>
+    <figure class="lightbox-figure">
+      <img data-lightbox-image src={first.full.src} alt={first.alt} width={first.full.attributes.width} height={first.full.attributes.height} />
+    </figure>
+    <div class="lightbox-controls">
+      <button type="button" data-previous aria-label="Previous photograph"><span aria-hidden="true">&#8592;</span> Previous</button>
+      <p class="eyebrow" data-lightbox-status role="status" aria-live="polite"></p>
+      <button type="button" data-next aria-label="Next photograph">Next <span aria-hidden="true">&#8594;</span></button>
+    </div>
+  </dialog>
+
+  <section class="next-study" aria-label="Continue exploring" data-reveal>
+    {next.id !== collection.id ? (
+      <a href={collectionPath(next.id)}><span class="eyebrow">Next study</span><span class="next-title">{next.data.title} <span aria-hidden="true">&#8599;</span></span></a>
+    ) : (
+      <a href={withBase('#collections')}><span class="eyebrow">Back to</span><span class="next-title">The archive <span aria-hidden="true">&#8599;</span></span></a>
+    )}
+  </section>
+</Base>

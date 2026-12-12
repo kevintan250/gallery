@@ -1,0 +1,82 @@
+media:
+  input: src/assets/photos
+  output: /src/assets/photos
+  extensions: [jpg, jpeg, png, webp, avif]
+  rename: safe
+
+content:
+  - name: collections
+    label: Photographic studies
+    type: collection
+    path: src/content/collections
+    format: json
+    filename: "{primary}.json"
+    subfolders: false
+    view:
+      fields: [title, order, sample, draft]
+      primary: title
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: Collection title
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: note
+        label: Short location or study note
+        type: string
+        required: true
+      - name: order
+        label: Display order (positive whole number)
+        type: number
+        required: true
+        default: 1
+      - name: sample
+        label: Show placeholder / sample notice
+        type: boolean
+        default: false
+      - name: draft
+        label: Draft (exclude from the published site)
+        type: boolean
+        default: true
+      - name: photos
+        label: Photographs (drag to reorder)
+        type: object
+        list:
+          min: 1
+          collapsible: true
+        fields:
+          - name: src
+            label: Photograph
+            type: image
+            required: true
+          - name: alt
+            label: Image description for screen readers
+            type: text
+            required: true
+          - name: caption
+            type: string
+            required: true
+  - name: site
+    label: Portfolio settings
+    type: file
+    path: src/content/settings/site.json
+    operations:
+      delete: false
+    fields:
+      - { name: brand, label: Brand name, type: string, required: true }
+      - { name: title, label: Browser and search title, type: string, required: true }
+      - { name: description, label: Search description, type: text, required: true }
+      - { name: heroLineOne, label: Hero first line, type: string, required: true }
+      - { name: heroLineTwo, label: Hero italic line, type: string, required: true }
+      - { name: introduction, label: Homepage introduction, type: text, required: true }
+      - { name: about, label: About (leave blank to hide), type: text }
+      - { name: email, label: Public contact email (leave blank to hide), type: string }
+
+settings:
+  content:
+    merge: true

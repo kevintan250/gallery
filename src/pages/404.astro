@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro'
+import { withBase } from '../lib/paths'
+---
+<Base title="Study not found - komplete.chaos" noindex>
+  <section class="not-found">
+    <p class="eyebrow">Unexposed / 404</p>
+    <h1>This impression<br />hasn't developed.</h1>
+    <a class="text-link" href={withBase()}>Return to the archive <span aria-hidden="true">&#8599;</span></a>
+  </section>
+</Base>

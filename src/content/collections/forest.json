@@ -1,0 +1,16 @@
+{
+  "title": "Forest",
+  "description": "Beneath the canopy, another kind of quiet. Tracing the textures, small geometries, and filtered light of the forest floor.",
+  "note": "Under the canopy",
+  "order": 2,
+  "sample": true,
+  "draft": false,
+  "photos": [
+    { "src": "/src/assets/photos/forest/01.jpg", "alt": "Blue sample image labeled Forest 01; photograph to follow.", "caption": "Canopy light" },
+    { "src": "/src/assets/photos/forest/02.jpg", "alt": "Blue sample image labeled Forest 02; photograph to follow.", "caption": "Moss and bark" },
+    { "src": "/src/assets/photos/forest/03.jpg", "alt": "Blue sample image labeled Forest 03; photograph to follow.", "caption": "Forest floor, ferns" },
+    { "src": "/src/assets/photos/forest/04.jpg", "alt": "Blue sample image labeled Forest 04; photograph to follow.", "caption": "Morning mist" },
+    { "src": "/src/assets/photos/forest/05.jpg", "alt": "Blue sample image labeled Forest 05; photograph to follow.", "caption": "Old growth trunk" },
+    { "src": "/src/assets/photos/forest/06.jpg", "alt": "Blue sample image labeled Forest 06; photograph to follow.", "caption": "Stream crossing" }
+  ]
+}

@@ -1,0 +1,29 @@
+---
+import { Picture } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
+import { photoSource } from '../lib/content'
+import { collectionPath, plateNumber } from '../lib/paths'
+interface Props { collection: CollectionEntry<'collections'>; index: number }
+const { collection, index } = Astro.props
+const { title, description, photos } = collection.data
+---
+<article class="collection-study" data-study>
+  <a class="study-link" href={collectionPath(collection.id)} aria-labelledby={`title-${collection.id}`}>
+    <div class:list={['filmstrip', index % 2 === 1 && 'filmstrip-reverse']} data-filmstrip>
+      <div class="film-stock" aria-hidden="true"><span>KC / CYANOTYPE</span><span>LIGHT SENSITIVE / {plateNumber(index)}</span></div>
+      <div class="film-frames">
+        {photos.slice(0, 4).map((photo, frame) => (
+          <div class="film-frame">
+            <Picture src={photoSource(photo.src)} alt="" widths={[240, 400, 640]} sizes="(max-width: 600px) 42vw, 23vw" formats={['avif', 'webp']} loading="lazy" />
+            <span class="frame-number" aria-hidden="true">{plateNumber(frame)} / {title}</span>
+          </div>
+        ))}
+      </div>
+      <div class="film-stock film-stock-bottom" aria-hidden="true"><span>EXPOSE / RINSE / REMEMBER</span><span>{photos.length} FRAMES</span></div>
+    </div>
+    <div class="study-caption">
+      <h2 id={`title-${collection.id}`}>{title}</h2>
+      <p>{description}</p>
+    </div>
+  </a>
+</article>
